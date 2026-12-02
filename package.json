@@ -37,6 +37,6 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/nff747/radiance-cascades-wgsl.git"
+    "url": "git+https://github.com/n1khy/radiance-cascades-wgsl.git"
   }
 }

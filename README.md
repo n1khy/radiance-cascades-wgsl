@@ -1,6 +1,6 @@
 ![Radiance Cascades WGSL](assets/banner.jpg)
 
-[![Live Demo](https://img.shields.io/badge/Live%20Demo-WebGPU%20Interactive-ff0055?style=for-the-badge&logo=webgpu)](https://nff747.github.io/radiance-cascades-wgsl/)
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-WebGPU%20Interactive-ff0055?style=for-the-badge&logo=webgpu)](https://n1khy.github.io/radiance-cascades-wgsl/)
 
 # Radiance Cascades WGSL 🌌⚡
 
@@ -10,7 +10,7 @@
 
 [![WebGPU](https://img.shields.io/badge/WebGPU-Compute_Shaders-00f0ff?style=for-the-badge&logo=webgpu)](https://www.w3.org/TR/webgpu/)
 [![WGSL](https://img.shields.io/badge/Shading-WGSL-ff007f?style=for-the-badge)](https://www.w3.org/TR/WGSL/)
-[![Algorithm: Sannikov](https://img.shields.io/badge/Algorithm-Radiance_Cascades-00ff88?style=for-the-badge)](https://github.com/nff747/radiance-cascades-wgsl)
+[![Algorithm: Sannikov](https://img.shields.io/badge/Algorithm-Radiance_Cascades-00ff88?style=for-the-badge)](https://github.com/n1khy/radiance-cascades-wgsl)
 [![ACES Filmic](https://img.shields.io/badge/Color-ACES_Filmic_HDR-f59e0b?style=for-the-badge)](https://acescentral.com/)
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 
@@ -149,8 +149,8 @@ radiance-cascades-wgsl/
 
 ## 📜 License
 
-Apache License 2.0 © 2026 nff747. Open-sourced under the Apache License, Version 2.0.
+Apache License 2.0 © 2026 n1khy. Open-sourced under the Apache License, Version 2.0.
 
 ---
 
-*A component of the [Lunar Paradox](https://lunarparadox.com) applied systems & graphics laboratory. Engineered by nff747.*
+*A component of the [Lunar Paradox](https://lunarparadox.com) applied systems & graphics laboratory. Engineered by n1khy.*
