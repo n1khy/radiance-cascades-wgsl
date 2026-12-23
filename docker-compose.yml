@@ -1,6 +1,0 @@
-services:
-  radiance-cascades-wgsl:
-    build: .
-    container_name: radiance-cascades-wgsl-dev
-    volumes:
-      - .:/app

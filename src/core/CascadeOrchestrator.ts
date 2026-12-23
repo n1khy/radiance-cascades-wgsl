@@ -3,12 +3,12 @@
  * Manages texture cascades, compute pass dispatching, and screen rendering.
  */
 
-import { CascadeLevelConfig, RadianceCascadesConfig } from '../types';
-import { CascadeMath } from '../utils/math';
-import { sdfSceneShader } from '../shaders/sdfScene.wgsl';
-import { cascadeRaymarchShader } from '../shaders/cascadeRaymarch.wgsl';
-import { cascadeMergeShader } from '../shaders/cascadeMerge.wgsl';
-import { cascadeRenderShader } from '../shaders/cascadeRender.wgsl';
+import type { CascadeLevelConfig, RadianceCascadesConfig } from '../types/index.js';
+import { CascadeMath } from '../utils/math.js';
+import { sdfSceneShader } from '../shaders/sdfScene.wgsl.js';
+import { cascadeRaymarchShader } from '../shaders/cascadeRaymarch.wgsl.js';
+import { cascadeMergeShader } from '../shaders/cascadeMerge.wgsl.js';
+import { cascadeRenderShader } from '../shaders/cascadeRender.wgsl.js';
 
 export class CascadeOrchestrator {
   private device: GPUDevice | null = null;
@@ -28,7 +28,12 @@ export class CascadeOrchestrator {
   constructor(config: RadianceCascadesConfig = {}) {
     const numCascades = config.numCascades ?? 4;
     const baseInterval = config.baseInterval ?? 0.02;
-    this.levels = CascadeMath.generateCascadeLevels(numCascades, baseInterval, 4.0);
+    const intervalScaling = config.intervalScaling ?? 4.0;
+    this.levels = CascadeMath.generateCascadeLevels(numCascades, baseInterval, intervalScaling);
+    if (config.resolution) {
+      this.width = Math.max(1, Math.floor(config.resolution[0]));
+      this.height = Math.max(1, Math.floor(config.resolution[1]));
+    }
   }
 
   public async init(device: GPUDevice, width: number = 800, height: number = 600): Promise<void> {

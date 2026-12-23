@@ -3,7 +3,7 @@
  * angular branching, and ACES tone mapping.
  */
 
-import { CascadeLevelConfig } from '../types';
+import type { CascadeLevelConfig } from '../types/index.js';
 
 export class CascadeMath {
   /**

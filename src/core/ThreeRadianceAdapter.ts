@@ -4,7 +4,7 @@
  * Binds Radiance Cascades output textures to custom ShaderMaterial screen quads.
  */
 
-import { CascadeOrchestrator } from './CascadeOrchestrator';
+import type { CascadeOrchestrator } from './CascadeOrchestrator.js';
 
 export class ThreeRadianceAdapter {
   /**

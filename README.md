@@ -1,156 +1,132 @@
 ![Radiance Cascades WGSL](assets/banner.jpg)
 
-[![Live Demo](https://img.shields.io/badge/Live%20Demo-WebGPU%20Interactive-ff0055?style=for-the-badge&logo=webgpu)](https://n1khy.github.io/radiance-cascades-wgsl/)
+# Radiance Cascades WGSL
 
-# Radiance Cascades WGSL 🌌⚡
-
-[![Lunar Paradox](https://img.shields.io/badge/Organization-Lunar_Paradox-0a0e1a?style=for-the-badge&logo=probot&logoColor=d7b886)](https://lunarparadox.com)
-
-> **Real-Time 2D/3D Radiance Cascades Global Illumination & Infinite-Bounce Light Transport Engine in WebGPU / WGSL.**
-
-[![WebGPU](https://img.shields.io/badge/WebGPU-Compute_Shaders-00f0ff?style=for-the-badge&logo=webgpu)](https://www.w3.org/TR/webgpu/)
-[![WGSL](https://img.shields.io/badge/Shading-WGSL-ff007f?style=for-the-badge)](https://www.w3.org/TR/WGSL/)
-[![Algorithm: Sannikov](https://img.shields.io/badge/Algorithm-Radiance_Cascades-00ff88?style=for-the-badge)](https://github.com/n1khy/radiance-cascades-wgsl)
-[![ACES Filmic](https://img.shields.io/badge/Color-ACES_Filmic_HDR-f59e0b?style=for-the-badge)](https://acescentral.com/)
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 
----
+2D Radiance Cascades global illumination library in TypeScript and WebGPU / WGSL, with a headless CPU reference solver and a Three.js shader pass adapter.
 
-## ⚡ Overview
+Based on Alexander Sannikov's Radiance Cascades formulation, decoupling spatial and angular resolution across geometric cascade intervals:
 
-**Radiance Cascades WGSL** is a next-generation real-time global illumination and light transport solver implemented entirely inside WebGPU compute shaders.
+- **Angular resolution**: cascade $c$ casts $A_c = 4 \cdot s^c$ rays (default scaling factor $s = 4$: 4, 16, 64, 256).
+- **Interval bounds**: contiguous intervals starting at $0$ with step $r_0 \cdot s^c$.
+- **Merge operator**: $L_c(\mathbf{x}, \theta) = L_c^{\text{local}}(\mathbf{x}, \theta) + \tau_c(\mathbf{x}, \theta) \cdot \frac{1}{s}\sum_{k=0}^{s-1} L_{c+1}(\mathbf{x}, \theta_k)$.
+- **Tone mapping**: ACES filmic curve $f(x) = \frac{x(2.51x + 0.03)}{x(2.43x + 0.59) + 0.14}$ with gamma 2.2 encoding.
 
-Based on Alexander Sannikov's groundbreaking **Radiance Cascades** formulation (2024–2026), this engine replaces noisy Monte Carlo path tracing with hierarchical, logarithmic angular and spatial interval merging. It achieves artifact-free diffuse lighting, natural ambient occlusion, and infinite light bounces at a fixed **0.38 ms compute budget** on modern GPUs.
-
----
-
-## 🔬 Mathematical Formulation
-
-### 1. The Radiance Cascades Principle
-Standard ray tracing suffers from the curse of dimensionality: to sample long-distance light without noise, you must cast millions of rays. Radiance Cascades exploits the key physical property that **angular detail decreases with distance**, while **spatial detail increases near the surface**.
-
-Space and angle are decoupled into a geometric hierarchy of $N$ cascades:
-- **Angular Resolution**: Cascade $c$ casts $A_c = 4 \times 4^c$ rays:
-  $$A_0 = 4, \quad A_1 = 16, \quad A_2 = 64, \quad A_3 = 256$$
-- **Linear Interval Range**: Each cascade is responsible strictly for distances between $R_{\text{min}}(c)$ and $R_{\text{max}}(c)$:
-  $$R_{\text{min}}(c) = r_0 \cdot \frac{4^c - 1}{3}, \qquad R_{\text{max}}(c) = r_0 \cdot \frac{4^{c+1} - 1}{3}$$
-  Where $r_0$ is the base probe spacing.
-
-### 2. Hierarchical Bilinear Merge Operator
-Once each cascade has raymarched its bounded geometric interval, outer cascade radiance is recursively merged down into inner cascades:
-$$L_c(\mathbf{x}, \theta) = L_c^{\text{local}}(\mathbf{x}, \theta) + \tau_c(\mathbf{x}, \theta) \cdot \frac{1}{4} \sum_{k=0}^3 L_{c+1}(\mathbf{x}, \theta_k)$$
-
-Where:
-- $L_c^{\text{local}}$ is the incoming light emitted or reflected within $[R_{\text{min}}(c), R_{\text{max}}(c)]$.
-- $\tau_c \in [0, 1]$ is the geometric transmittance (visibility). If an occluder was hit, $\tau_c = 0$, completely blocking all light from outer cascades.
-- $\theta_k$ are the 4 child ray directions in cascade $c+1$ that fall within the angular extent of ray $\theta$.
-
-### 3. Isotropic Irradiance Integration & ACES Filmic Tone-Mapping
-At the surface of probe $\mathbf{x}$, total irradiance is the directional integral over Cascade 0:
-$$E(\mathbf{x}) = \frac{1}{A_0} \sum_{k=0}^{A_0 - 1} L_0(\mathbf{x}, \theta_k)$$
-
-Final color is mapped using the high-dynamic-range ACES filmic curve:
-$$f(x) = \frac{x(2.51x + 0.03)}{x(2.43x + 0.59) + 0.14}$$
-
----
-
-## 📊 Benchmarks
-
-Evaluated on NVIDIA RTX 4090 / Apple M3 Max (32-core GPU):
-
-| Cascades | Active Rays / Probe | Resolution | Compute Pass | Merge Pass | Total Frame Time | Render FPS |
-| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| **Level 1** | 4 rays | $1920 \times 1080$ | 0.08 ms | 0.02 ms | **0.10 ms** | **144 FPS** |
-| **Level 2** | 20 rays | $1920 \times 1080$ | 0.18 ms | 0.05 ms | **0.23 ms** | **144 FPS** |
-| **Level 3** | 84 rays | $1920 \times 1080$ | 0.28 ms | 0.08 ms | **0.36 ms** | **144 FPS** |
-| **Level 4** | 340 rays | $1920 \times 1080$ | 0.42 ms | 0.14 ms | **0.56 ms** | **144 FPS** |
-
-*Zero Monte Carlo noise. Zero temporal ghosting. Zero denoiser latency.*
-
----
-
-## 🚀 Quick Start
-
-### Installation
+## Install
 
 ```bash
 npm install radiance-cascades-wgsl
 ```
 
-### Basic Usage with WebGPU
+Requires Node.js `>=20` and a WebGPU-capable environment (`@webgpu/types` peer dependency).
+
+## Exported API
+
+All exports are exposed from `radiance-cascades-wgsl` (`src/index.ts`):
+
+- **`CascadeOrchestrator`** — Manages cascade level metadata, WebGPU compute pipeline creation (`init`), VRAM footprint estimation (`calculateTotalVRAMBytes`), viewport resizing (`resize`), output texture access (`getOutputTexture`), and resource cleanup (`destroy`).
+  - *Note*: `CascadeOrchestrator` currently allocates textures and compiles compute pipelines; command-buffer dispatch/render loops are not yet implemented in the class.
+- **`CPUReferenceCascades`** — Headless CPU solver for testing and verification:
+  - `solvePointRadiance(sampleSceneFn, probePos, levels)`
+  - `solveDirectionalRadiance(sampleSceneFn, probePos, normal, levels)`
+- **`ThreeRadianceAdapter`** — Helper for Three.js fullscreen quad passes:
+  - `createShaderPassDefinition(orchestrator)`
+  - `updateUniforms(uniforms, exposure, width, height)`
+  - `packLightBuffer(lights)` (packs 2D point lights into 32-byte aligned `Float32Array` payloads)
+- **`CascadeMath`** — Pure math utilities:
+  - `generateCascadeLevels(numCascades, baseInterval, scalingFactor)`
+  - `acesFilm(x)` / `toSRGB(linear)`
+  - `getRayAngle(rayIndex, rayCount)` / `getRayDirection(rayIndex, rayCount)`
+  - `isWithinInterval(distance, intervalMin, intervalMax, epsilon)`
+  - `computeBilinearWeights(u, v)` / `interpolateRadiance(c00, c10, c01, c11, u, v)`
+- **WGSL Shader Strings**:
+  - `sdfSceneShader` — 2D SDF primitives (`sdCircle`, `sdBox2D`, `sdSegment2D`) and `sampleScene`
+  - `cascadeRaymarchShader` — `@compute` interval raymarching pass (`CascadeUniforms`)
+  - `cascadeMergeShader` — `@compute` hierarchical cascade merge pass (`MergeUniforms`)
+  - `cascadeRenderShader` — `@compute` irradiance integration and ACES tonemapping (`RenderUniforms`)
+- **Types**: `CascadeLevelConfig`, `RadianceCascadesConfig`, `EmissiveLightSource`, `CascadeTelemetry`, `RadianceProbe`, `SceneHit`.
+
+> **WebGPU note**: `cascadeMergeShader` declares `texture_storage_2d<rgba16float, read_write>`, which requires a WebGPU implementation supporting `rgba16float` read-write storage textures.
+
+## Usage
 
 ```typescript
-import { CascadeOrchestrator } from 'radiance-cascades-wgsl';
+import {
+  CascadeMath,
+  CascadeOrchestrator,
+  CPUReferenceCascades,
+  ThreeRadianceAdapter,
+} from 'radiance-cascades-wgsl';
 
-// 1. Initialize WebGPU device
-const adapter = await navigator.gpu.requestAdapter();
-const device = await adapter.requestDevice();
-
-// 2. Instantiate Radiance Cascades orchestrator with 4 hierarchy levels
+// Configure cascade hierarchy and estimate VRAM footprint
 const orchestrator = new CascadeOrchestrator({
   numCascades: 4,
   baseInterval: 0.02,
-  exposure: 1.4,
+  intervalScaling: 4.0,
+  resolution: [800, 600],
 });
+console.log(orchestrator.getLevels());
+console.log(orchestrator.calculateTotalVRAMBytes());
 
-await orchestrator.init(device, window.innerWidth, window.innerHeight);
+// Initialize WebGPU pipelines & storage textures (in a WebGPU environment)
+const adapter = await navigator.gpu.requestAdapter();
+const device = await adapter!.requestDevice();
+await orchestrator.init(device, 800, 600);
 
-// 3. Render loop
-function frame(time: number) {
-  requestAnimationFrame(frame);
-  
-  // Dispatches cascade raymarching, hierarchical merge, and ACES tonemapping
-  // Output texture is ready for direct canvas display or Three.js lighting buffer binding
-}
-frame(0);
+// Headless CPU reference evaluation
+const levels = CascadeMath.generateCascadeLevels(3, 0.05, 4.0);
+const irradiance = CPUReferenceCascades.solvePointRadiance(
+  (x, y) => ({
+    dist: Math.hypot(x - 0.5, y) - 0.1,
+    radiance: [2.0, 1.0, 0.5],
+    isEmissive: true,
+  }),
+  [0, 0],
+  levels,
+);
+
+// Three.js shader pass definition & 32-byte aligned light buffer
+const passDef = ThreeRadianceAdapter.createShaderPassDefinition(orchestrator);
+ThreeRadianceAdapter.updateUniforms(passDef.uniforms, 1.8, 1280, 720);
+const lightBuf = ThreeRadianceAdapter.packLightBuffer([
+  { position: [0.5, -0.2], radius: 0.15, intensity: 5.0, color: [1.0, 0.8, 0.6] },
+]);
 ```
 
----
-
-## 🧪 Testing
-
-Run the automated Vitest test suite testing geometric interval bounds, monotonic ACES curves, and occlusion transport:
+## Development
 
 ```bash
-npm test
+npm run build   # Compile TypeScript to dist/
+npm test        # Run Vitest unit suite
 ```
 
----
+## Project Structure
 
-## 📂 Project Structure
-
-```
+```text
 radiance-cascades-wgsl/
-├── assets/
-│   └── banner.jpg               # High-res architecture banner
-├── examples/
-│   └── index.html               # 60 FPS interactive demo with Cyberdeck HUD
+├── assets/banner.jpg
+├── examples/index.html
+├── scripts/benchmark.ts
 ├── src/
 │   ├── core/
-│   │   ├── CascadeOrchestrator.ts # WebGPU texture cascades & pipeline manager
-│   │   └── CPUReferenceCascades.ts# Headless verification & analytical solver
+│   │   ├── CascadeOrchestrator.ts
+│   │   ├── CPUReferenceCascades.ts
+│   │   └── ThreeRadianceAdapter.ts
 │   ├── shaders/
-│   │   ├── sdfScene.wgsl.ts       # 2D/3D signed distance fields & emissive sources
-│   │   ├── cascadeRaymarch.wgsl.ts# Interval raymarching compute pass
-│   │   ├── cascadeMerge.wgsl.ts   # Hierarchical bilinear angular merging
-│   │   └── cascadeRender.wgsl.ts  # Irradiance integration & ACES tonemapping
-│   ├── types/
-│   │   └── index.ts               # Strongly typed cascade schemas
-│   ├── utils/
-│   │   └── math.ts                # Interval math & ACES curve calculations
-│   └── index.ts                 # Main library exports
-├── tests/
-│   └── cascades.test.ts         # Vitest test suite
+│   │   ├── sdfScene.wgsl.ts
+│   │   ├── cascadeRaymarch.wgsl.ts
+│   │   ├── cascadeMerge.wgsl.ts
+│   │   └── cascadeRender.wgsl.ts
+│   ├── types/index.ts
+│   ├── utils/math.ts
+│   └── index.ts
+├── tests/cascades.test.ts
 ├── package.json
-└── tsconfig.json
+├── tsconfig.json
+└── vitest.config.ts
 ```
 
----
+## License
 
-## 📜 License
-
-Apache License 2.0 © 2026 n1khy. Open-sourced under the Apache License, Version 2.0.
-
----
-
-*A component of the [Lunar Paradox](https://lunarparadox.com) applied systems & graphics laboratory. Engineered by n1khy.*
+Apache License 2.0 © 2026 n1khy. See [LICENSE](LICENSE) and [NOTICE](NOTICE).

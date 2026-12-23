@@ -3,8 +3,8 @@
  * Verifies interval raymarching, occlusion, and hierarchical cascade merging.
  */
 
-import { CascadeMath } from '../utils/math';
-import { CascadeLevelConfig } from '../types';
+import { CascadeMath } from '../utils/math.js';
+import type { CascadeLevelConfig } from '../types/index.js';
 
 export interface SceneHit {
   hit: boolean;
