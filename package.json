@@ -38,5 +38,11 @@
   "repository": {
     "type": "git",
     "url": "git+https://github.com/n1khy/radiance-cascades-wgsl.git"
-  }
+  },
+  "files": [
+    "dist",
+    "LICENSE",
+    "NOTICE",
+    "README.md"
+  ]
 }
