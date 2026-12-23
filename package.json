@@ -44,5 +44,14 @@
     "LICENSE",
     "NOTICE",
     "README.md"
-  ]
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  }
 }
