@@ -133,9 +133,9 @@ Apache License 2.0 © 2026 n1khy. See [LICENSE](LICENSE) and [NOTICE](NOTICE).
 
 ---
 
-### Live Paper & Demo
+### Why this exists (Research Notes)
 
-Read the full technical write-up on [Lunar Paradox Labs — Hierarchical Radiance Cascades Global Illumination](https://labs.lunarparadox.com/spectral-gi-radiance).
+Realistic bounce lighting usually forces a bad trade: shoot too few rays and the room looks noisy; shoot enough rays and your frame rate dies. Radiance Cascades solves this the way your eyes do — measure sharp, tiny details close up and broad, blurry light far away, then merge the layers together. These notes explain the penumbra bound and how the cascade merge avoids light leaks.
 
-- Studio: [lunarparadox.com](https://lunarparadox.com/)
-- Free browser tools: [products.lunarparadox.com](https://products.lunarparadox.com/)
+→ [Read the Radiance Cascades write-up on Lunar Paradox Labs](https://labs.lunarparadox.com/spectral-gi-radiance)  
+More write-ups: [labs.lunarparadox.com](https://labs.lunarparadox.com/) · Free browser tools: [products.lunarparadox.com](https://products.lunarparadox.com/)
