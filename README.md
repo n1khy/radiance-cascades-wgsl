@@ -130,3 +130,12 @@ radiance-cascades-wgsl/
 ## License
 
 Apache License 2.0 © 2026 n1khy. See [LICENSE](LICENSE) and [NOTICE](NOTICE).
+
+---
+
+### Live Paper & Demo
+
+Read the full technical write-up on [Lunar Paradox Labs — Hierarchical Radiance Cascades Global Illumination](https://labs.lunarparadox.com/spectral-gi-radiance).
+
+- Studio: [lunarparadox.com](https://lunarparadox.com/)
+- Free browser tools: [products.lunarparadox.com](https://products.lunarparadox.com/)
